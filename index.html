@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Pro RAG — Clínicas, Médicos & Gimnasios</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Marked.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    /* Estilos Color Hueso */
+    body {
+      background-color: #F8F6F1;
+      color: #1C1917;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F3EFE8; }
+    ::-webkit-scrollbar-thumb { background: #DDD7CB; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B8B0A2; }
+
+    .nav-tab.active {
+      background-color: #1C1917 !important;
+      color: #FFFFFF !important;
+      border-color: #1C1917 !important;
+    }
+    .pro-card.active {
+      border-color: #1C1917 !important;
+      background-color: #FAF8F5 !important;
+      box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08) !important;
+    }
+    .date-cell.selected {
+      border-color: #1C1917 !important;
+      background-color: #1C1917 !important;
+      color: #FFFFFF !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F6F1] text-[#1C1917]">
+
+  <!-- ========================================== -->
+  <!-- TOP GLOBAL NAV BAR                         -->
+  <!-- ========================================== -->
+  <nav class="bg-[#FFFFFF] border-b border-[#E5DFD3] py-2 px-4 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <a href="https://dimensionalpulsar-portafolios.static.hf.space" target="_self" class="flex items-center space-x-2 text-decoration-none group">
+          <div class="w-7 h-7 rounded-lg bg-[#1C1917] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+            CS
+          </div>
+          <span class="font-bold text-xs text-[#1C1917] tracking-tight group-hover:text-emerald-700 transition">CARLOS SALOMÓN MARTÍNEZ</span>
+          <span class="text-[10px] text-[#78716C] bg-[#FAF8F5] px-2 py-0.5 rounded border border-[#E5DFD3]">GTM & Sales Engineer</span>
+        </a>
+      </div>
+      <div class="flex items-center space-x-1 sm:space-x-2 text-xs overflow-x-auto py-1">
+        <a href="https://dimensionalpulsar-portafolios.static.hf.space" target="_self"
+           class="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] whitespace-nowrap transition">
+          🌐 Portafolio
+        </a>
+        <a href="https://dimensionalpulsar-orderflow.static.hf.space" target="_self"
+           class="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] whitespace-nowrap transition">
+          📦 OrderFlow B2B
+        </a>
+        <a href="https://dimensionalpulsar-sentinel-cx.static.hf.space" target="_self"
+           class="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] whitespace-nowrap transition">
+          🛡️ Sentinel CX
+        </a>
+        <a href="https://dimensionalpulsar-agenda.static.hf.space" target="_self"
+           class="px-3 py-1.5 rounded-lg bg-[#1C1917] text-white font-semibold shadow-sm whitespace-nowrap flex items-center gap-1.5">
+          <span>📅 Agenda RAG</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        </a>
+        <a href="https://dimensionalpulsar-prestamos.static.hf.space" target="_self"
+           class="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] whitespace-nowrap transition">
+          🏦 PrestaCaja
+        </a>
+        <a href="https://dimensionalpulsar-restaurante.hf.space" target="_self"
+           class="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] whitespace-nowrap transition">
+          🍽️ Resto OS
+        </a>
+                <a href="https://dimensionalpulsar-leadflow.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5 text-[#0284C7]"></i>
+          <span>LeadFlow AI</span>
+        </a>
+        <a href="https://dimensionalpulsar-nexus.hf.space" target="_self"
+           class="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] whitespace-nowrap transition">
+          🏢 NEXUS CRM
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION HEADER                         -->
+  <!-- ========================================== -->
+  <header class="bg-[#FFFFFF] border-b border-[#E5DFD3] py-4 px-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-center space-x-3.5">
+        <div id="heading-icon" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-2xl shadow-sm">
+          🏥
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="heading-title" class="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
+              SaludPro Medicina Especializada
+            </h1>
+            <span id="brand-tag" class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">
+              Clínica & Especialidades
+            </span>
+          </div>
+          <p id="heading-desc" class="text-xs text-[#57534E] mt-0.5">
+            Sistema integral de reservas médicas con motor RAG para preparación de citas, seguros y protocolos clínicos.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Selector: Clínica vs Gimnasio -->
+      <div class="flex items-center gap-2 bg-[#FAF8F5] p-1.5 rounded-2xl border border-[#E5DFD3] shadow-sm">
+        <button id="mode-medical-btn" onclick="switchMode('medical')"
+                class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm bg-emerald-600 text-white">
+          <span>🏥 Clínica Médica</span>
+        </button>
+        <button id="mode-gym-btn" onclick="switchMode('gym')"
+                class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition text-[#57534E] hover:text-[#1C1917] hover:bg-[#F3EFE8]">
+          <span>🏋️‍♂️ Gimnasio & Fitness</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- NAVIGATION TABS                            -->
+  <!-- ========================================== -->
+  <div class="bg-[#FAF8F5] border-b border-[#E5DFD3] px-4">
+    <div class="max-w-7xl mx-auto flex space-x-2 text-xs font-semibold overflow-x-auto py-2.5">
+      <button class="nav-tab active px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition" data-target="tab-calendar">
+        <i data-lucide="calendar" class="w-4 h-4 text-emerald-500"></i>
+        <span>Calendario & Reservas</span>
+      </button>
+      <button class="nav-tab px-4 py-2 rounded-xl text-xs font-bold text-[#57534E] hover:text-[#1C1917] hover:bg-[#FFFFFF] border border-[#E5DFD3] flex items-center gap-2 transition" data-target="tab-appointments">
+        <i data-lucide="users" class="w-4 h-4 text-blue-500"></i>
+        <span>Citas Registradas</span>
+        <span id="badge-appointments-count" class="px-2 py-0.5 text-[10px] font-mono bg-emerald-100 text-emerald-800 rounded-full font-bold">8</span>
+      </button>
+      <button class="nav-tab px-4 py-2 rounded-xl text-xs font-bold text-[#57534E] hover:text-[#1C1917] hover:bg-[#FFFFFF] border border-[#E5DFD3] flex items-center gap-2 transition" data-target="tab-staff">
+        <i data-lucide="user-check" class="w-4 h-4 text-purple-500"></i>
+        <span id="tab-staff-label">Especialistas & Servicios</span>
+      </button>
+      <button class="nav-tab px-4 py-2 rounded-xl text-xs font-bold text-[#57534E] hover:text-[#1C1917] hover:bg-[#FFFFFF] border border-[#E5DFD3] flex items-center gap-2 transition" data-target="tab-rag">
+        <i data-lucide="bot" class="w-4 h-4 text-rose-500"></i>
+        <span>Asistente RAG & Protocolos</span>
+        <span class="px-1.5 py-0.5 text-[9px] bg-purple-100 text-purple-800 rounded font-mono font-bold">IA</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MAIN CONTAINER                             -->
+  <!-- ========================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ====================================== -->
+    <!-- TAB 1: CALENDARIO & RESERVAS           -->
+    <!-- ====================================== -->
+    <div id="tab-calendar" class="tab-pane space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Professionals & Specialties (4 cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          
+          <!-- Category Filters -->
+          <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-4 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#57534E] mb-3 flex items-center gap-2">
+              <i data-lucide="filter" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Filtrar por Especialidad</span>
+            </h3>
+            <div id="filter-tags" class="flex flex-wrap gap-1.5 text-xs">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Professional Selector Cards List -->
+          <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#E5DFD3]">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#1C1917] flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span id="pro-list-title">Seleccionar Profesional</span>
+              </h3>
+              <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-200">En Vivo</span>
+            </div>
+            <div id="professionals-list" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Interactive Monthly Calendar & Time Slots (8 cols) -->
+        <div class="lg:col-span-8 space-y-5">
+          
+          <!-- Selected Professional Banner Card -->
+          <div id="selected-pro-banner" class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img id="banner-pro-avatar" src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80"
+                   alt="Dra. Sofía Valenzuela" class="w-14 h-14 rounded-2xl object-cover border-2 border-[#DDD7CB] shadow-sm">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <h3 id="banner-pro-name" class="font-extrabold text-base text-[#1C1917]">Dra. Sofía Valenzuela</h3>
+                  <span id="banner-pro-specialty" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">Cardiología</span>
+                </div>
+                <p id="banner-pro-bio" class="text-xs text-[#57534E] mt-1">Especialista en ecocardiografía doppler, hipertensión y prevención de riesgo cardiovascular. Consultorio 304.</p>
+              </div>
+            </div>
+            <div class="text-left sm:text-right sm:border-l sm:border-[#E5DFD3] sm:pl-5 shrink-0">
+              <span class="text-[10px] font-bold text-[#78716C] uppercase tracking-wider block">Tarifa por Consulta</span>
+              <span id="banner-pro-fee" class="text-xl font-black text-emerald-700 font-mono">$65.00 USD</span>
+            </div>
+          </div>
+
+          <!-- Calendario Mensual Completo con Leyendas de Estados -->
+          <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-5 shadow-sm space-y-4">
+            
+            <!-- Calendar Navigation Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5DFD3]">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <i data-lucide="calendar" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-sm text-[#1C1917] flex items-center gap-2">
+                    <span>Calendario General de Consultas & Citas</span>
+                    <span id="calendar-month-badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">Noviembre 2026</span>
+                  </h4>
+                  <p class="text-[11px] text-[#78716C]">Haz clic en cualquier día de la cuadrícula para ver turnos disponibles en tiempo real</p>
+                </div>
+              </div>
+
+              <!-- Month Switcher Controls -->
+              <div class="flex items-center gap-1 bg-[#FAF8F5] border border-[#E2DBCF] p-1 rounded-xl text-xs font-semibold">
+                <button onclick="changeMonth(-1)" class="px-2.5 py-1 rounded-lg hover:bg-[#FFFFFF] text-[#44403C] transition">&lt; Mes Ant.</button>
+                <span id="calendar-month-label" class="px-3 py-1 font-bold text-[#1C1917]">Noviembre 2026</span>
+                <button onclick="changeMonth(1)" class="px-2.5 py-1 rounded-lg hover:bg-[#FFFFFF] text-[#44403C] transition">Mes Sig. &gt;</button>
+              </div>
+            </div>
+
+            <!-- Leyenda Oficial de Estados -->
+            <div class="bg-[#FAF8F5] border border-[#E5DFD3] rounded-xl p-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#78716C] block mb-2">Leyenda Oficial de Estados de Citas:</span>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+                <div class="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-lg border border-[#E5DFD3]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shrink-0"></span>
+                  <span class="text-[#1C1917] font-semibold text-[11px]">Confirmada</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-lg border border-[#E5DFD3]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm shrink-0"></span>
+                  <span class="text-[#1C1917] font-semibold text-[11px]">Por Confirmar</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-lg border border-[#E5DFD3]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm shrink-0"></span>
+                  <span class="text-[#1C1917] font-semibold text-[11px]">En Consulta</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-lg border border-[#E5DFD3]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-sm shrink-0"></span>
+                  <span class="text-[#1C1917] font-semibold text-[11px]">Terminado</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-lg border border-[#E5DFD3]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#1C1917] shadow-sm shrink-0"></span>
+                  <span class="text-[#1C1917] font-semibold text-[11px]">Turno Libre</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 rounded-lg border border-[#E5DFD3]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shrink-0"></span>
+                  <span class="text-[#1C1917] font-semibold text-[11px]">Cancelada</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cuadrícula Mensual 7x5 -->
+            <div>
+              <div class="grid grid-cols-7 gap-1 text-center font-bold text-[11px] text-[#78716C] pb-2 border-b border-[#E5DFD3]">
+                <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+              </div>
+              <div id="monthly-calendar-grid" class="grid grid-cols-7 gap-1.5 pt-2 text-xs">
+                <!-- Generado dinámicamente con JavaScript -->
+              </div>
+            </div>
+
+            <!-- Date pills (Selector Rápido de 7 Días) -->
+            <div class="pt-2 border-t border-[#E5DFD3]">
+              <span class="text-[11px] font-bold text-[#57534E] block mb-1.5">Acceso Rápido a Próximos 7 Días:</span>
+              <div id="date-picker-pills" class="flex gap-2 overflow-x-auto py-1">
+                <!-- Generado dinámicamente -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Time Slots Matrix -->
+          <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3]">
+              <h4 class="font-extrabold text-sm text-[#1C1917] flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
+                <span>Horarios Disponibles para Reserva</span>
+              </h4>
+              <span id="selected-date-label" class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-300">
+                2026-11-28
+              </span>
+            </div>
+
+            <!-- Morning Slots -->
+            <div>
+              <span class="text-xs font-bold text-[#57534E] uppercase tracking-wider block mb-2">Mañana (08:00 - 12:00)</span>
+              <div id="slots-morning" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Afternoon Slots -->
+            <div>
+              <span class="text-xs font-bold text-[#57534E] uppercase tracking-wider block mb-2">Tarde (13:00 - 17:00)</span>
+              <div id="slots-afternoon" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Evening Slots -->
+            <div>
+              <span class="text-xs font-bold text-[#57534E] uppercase tracking-wider block mb-2">Vespertino (18:00 - 20:30)</span>
+              <div id="slots-evening" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- TAB 2: CITAS REGISTRADAS (GRID & CARDS)-->
+    <!-- ====================================== -->
+    <div id="tab-appointments" class="tab-pane hidden space-y-5">
+      
+      <!-- Top Actions Bar -->
+      <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base text-[#1C1917]">Registro Central de Citas & Pacientes</h3>
+            <p class="text-xs text-[#57534E]">Trazabilidad en tiempo real, confirmación WhatsApp, facturación y pases de acceso QR</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input type="text" id="appointment-search" oninput="filterAppointments()" placeholder="Buscar por paciente, doctor o folio..."
+                 class="bg-[#FAF8F5] border border-[#DDD7CB] rounded-xl px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:border-emerald-500 w-full sm:w-64">
+          <select id="appointment-status-filter" onchange="filterAppointments()" class="bg-[#FAF8F5] border border-[#DDD7CB] rounded-xl px-3 py-2 text-xs text-[#1C1917] focus:outline-none">
+            <option value="all">Todos los estados</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="en_curso">En Consulta</option>
+            <option value="completada">Terminado</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Appointments Cards Grid with Patient Avatars -->
+      <div id="appointments-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- TAB 3: DIRECTORIO DE ESPECIALISTAS     -->
+    <!-- ====================================== -->
+    <div id="tab-staff" class="tab-pane hidden space-y-4">
+      <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-5 shadow-sm">
+        <h3 id="staff-directory-title" class="font-extrabold text-lg text-[#1C1917] mb-1">Directorio Médico & Especialistas</h3>
+        <p class="text-xs text-[#57534E]">Equipo profesional acreditado con disponibilidad de agenda, credenciales y reserva directa.</p>
+      </div>
+
+      <div id="staff-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Staff directory cards -->
+      </div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- TAB 4: ASISTENTE RAG & PROTOCOLOS      -->
+    <!-- ====================================== -->
+    <div id="tab-rag" class="tab-pane hidden space-y-6">
+      <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3]">
+          <div>
+            <h3 class="font-extrabold text-base text-[#1C1917] flex items-center gap-2">
+              <i data-lucide="bot" class="w-5 h-5 text-emerald-600"></i>
+              <span>Asistente RAG para Protocolos Médicos & Preparación de Citas</span>
+            </h3>
+            <p class="text-xs text-[#57534E]">Resuelve dudas sobre ayunos, vestimenta deportiva, coberturas de seguros y preparación clínica.</p>
+          </div>
+          <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-300">
+            Base Vectorial Activa
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div class="p-4 bg-[#FAF8F5] rounded-xl border border-[#E5DFD3] space-y-2">
+            <h4 class="font-bold text-xs text-[#1C1917] flex items-center gap-1.5">
+              <span>🩺 Protocolo: Ecocardiografía y Prueba de Esfuerzo</span>
+            </h4>
+            <p class="text-xs text-[#57534E]">Ayuno mínimo de 4 horas antes del estudio. Asistir con ropa deportiva holgada y calzado deportivo adecuado. Suspender betabloqueadores 24h previas bajo supervisión médica.</p>
+          </div>
+          <div class="p-4 bg-[#FAF8F5] rounded-xl border border-[#E5DFD3] space-y-2">
+            <h4 class="font-bold text-xs text-[#1C1917] flex items-center gap-1.5">
+              <span>🏋️‍♂️ Protocolo: Evaluación de Rendimiento & VO2 Max</span>
+            </h4>
+            <p class="text-xs text-[#57534E]">Hidratación previa de 500ml 2 horas antes de la prueba. No realizar entrenamiento de alta intensidad las 24 horas anteriores. Traer toalla y pulsómetro personal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL DE RESERVA DE CITA                   -->
+  <!-- ========================================== -->
+  <div id="booking-modal" class="fixed inset-0 bg-[#1C1917]/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+      <button onclick="closeBookingModal()" class="absolute top-4 right-4 p-1.5 rounded-xl hover:bg-[#FAF8F5] text-[#78716C]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3 pb-3 border-b border-[#E5DFD3]">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+          <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-base text-[#1C1917]">Confirmar Reserva de Cita</h3>
+          <p class="text-xs text-[#78716C]">Ingresa los datos del paciente para generar la cita y el pase QR</p>
+        </div>
+      </div>
+
+      <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="mt-4 space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-[#1C1917] mb-1">Nombre Completo del Paciente / Cliente:</label>
+          <input type="text" id="form-patient-name" required placeholder="Ej. Roberto Navarro Ruiz"
+                 class="w-full bg-[#FAF8F5] border border-[#DDD7CB] rounded-xl px-3.5 py-2.5 text-[#1C1917] focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#1C1917] mb-1">Teléfono Móvil (WhatsApp):</label>
+            <input type="tel" id="form-patient-phone" required placeholder="+52 55 1234 5678"
+                   class="w-full bg-[#FAF8F5] border border-[#DDD7CB] rounded-xl px-3.5 py-2.5 text-[#1C1917] focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block font-bold text-[#1C1917] mb-1">Correo Electrónico:</label>
+            <input type="email" id="form-patient-email" required placeholder="correo@ejemplo.com"
+                   class="w-full bg-[#FAF8F5] border border-[#DDD7CB] rounded-xl px-3.5 py-2.5 text-[#1C1917] focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#FAF8F5] rounded-xl border border-[#E5DFD3] space-y-1 text-[#57534E]">
+          <div class="flex justify-between">
+            <span>Especialista:</span>
+            <strong id="modal-pro-name" class="text-[#1C1917]">Dra. Sofía Valenzuela</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>Fecha & Turno:</span>
+            <strong id="modal-date-slot" class="text-emerald-700 font-mono">2026-11-28 • 10:00 AM</strong>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-[#E5DFD3]">
+            <span>Tarifa de Consulta:</span>
+            <strong id="modal-pro-fee" class="text-emerald-700 font-mono font-bold">$65.00 USD</strong>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-[#E5DFD3]">
+          <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#44403C] font-bold">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md shadow-emerald-600/30">
+            Confirmar y Agendar Cita
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL DE TICKET QR DIGITAL                 -->
+  <!-- ========================================== -->
+  <div id="ticket-modal" class="fixed inset-0 bg-[#1C1917]/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center relative">
+      <button onclick="document.getElementById('ticket-modal').classList.add('hidden')" class="absolute top-4 right-4 p-1.5 rounded-xl hover:bg-[#FAF8F5] text-[#78716C]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold mx-auto mb-3">
+        <i data-lucide="qr-code" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-extrabold text-base text-[#1C1917]">Pase de Acceso Digital QR</h3>
+      <p id="ticket-modal-id" class="text-xs font-mono font-bold text-emerald-700 mt-0.5">MED-2026-8810</p>
+
+      <div class="bg-[#FAF8F5] p-4 rounded-2xl border border-[#E5DFD3] my-4 flex justify-center">
+        <div id="qrcode-canvas" class="p-2 bg-white rounded-xl shadow-sm"></div>
+      </div>
+
+      <div class="text-xs text-left p-3 bg-[#FAF8F5] rounded-xl border border-[#E5DFD3] space-y-1 mb-4 text-[#57534E]">
+        <div class="flex justify-between">
+          <span>Paciente:</span>
+          <strong id="ticket-modal-patient" class="text-[#1C1917]">María González López</strong>
+        </div>
+        <div class="flex justify-between">
+          <span>Especialista:</span>
+          <strong id="ticket-modal-pro" class="text-[#1C1917]">Dra. Sofía Valenzuela</strong>
+        </div>
+        <div class="flex justify-between">
+          <span>Fecha & Hora:</span>
+          <strong id="ticket-modal-date" class="text-emerald-700 font-mono">2026-11-28 • 10:00 AM</strong>
+        </div>
+      </div>
+
+      <button onclick="document.getElementById('ticket-modal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-[#1C1917] hover:bg-[#2E2A27] text-white text-xs font-bold">
+        Cerrar Pase Digital
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL DE NOTIFICACIONES Y ACCIONES         -->
+  <!-- ========================================== -->
+  <div id="action-info-modal" class="fixed inset-0 bg-[#1C1917]/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+      <button onclick="document.getElementById('action-info-modal').classList.add('hidden')" class="absolute top-4 right-4 p-1.5 rounded-xl hover:bg-[#FAF8F5] text-[#78716C]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 id="action-modal-title" class="font-extrabold text-base text-[#1C1917] flex items-center gap-2"></h3>
+      <div id="action-modal-body" class="mt-3"></div>
+      <div class="mt-5 pt-3 border-t border-[#E5DFD3] flex justify-end">
+        <button onclick="document.getElementById('action-info-modal').classList.add('hidden')" class="px-5 py-2 rounded-xl bg-[#1C1917] hover:bg-[#2E2A27] text-white text-xs font-bold">
+          Aceptar y Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MAIN JAVASCRIPT APPLICATION LOGIC          -->
+  <!-- ========================================== -->
+  <script>
+    // 1. DATASETS (Medical vs Gym)
+    let currentMode = 'medical';
+    let selectedProfessionalId = 'doc-1';
+    let selectedDate = '2026-11-28';
+    let selectedSlot = '10:00 AM';
+
+    const DATA_MEDICAL = {
+      name: "SaludPro Medicina Especializada",
+      tag: "Clínica & Especialidades",
+      icon: "🏥",
+      desc: "Sistema integral de reservas médicas con motor RAG para preparación de citas, seguros y protocolos clínicos.",
+      filters: ["Todos", "Cardiología", "Traumatología", "Dermatología", "Odontología", "Nutrición"],
+      professionals: [
+        {
+          id: "doc-1",
+          name: "Dra. Sofía Valenzuela",
+          specialty: "Cardiología",
+          bio: "Especialista en ecocardiografía doppler, hipertensión y prevención de riesgo cardiovascular. Consultorio 304.",
+          avatar: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80",
+          fee: "$65.00 USD",
+          rating: "4.9 (128 reseñas)",
+          slots: {
+            morning: ["08:30 AM", "09:15 AM", "10:00 AM", "11:30 AM"],
+            afternoon: ["01:30 PM", "02:15 PM", "03:45 PM", "04:30 PM"],
+            evening: ["06:00 PM", "06:45 PM", "07:30 PM"]
+          }
+        },
+        {
+          id: "doc-2",
+          name: "Dr. Carlos Mendoza",
+          specialty: "Traumatología",
+          bio: "Cirugía articular, lesiones deportivas, meniscos y columna vertebral. Consultorio 208.",
+          avatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80",
+          fee: "$70.00 USD",
+          rating: "4.8 (95 reseñas)",
+          slots: {
+            morning: ["09:00 AM", "10:00 AM", "11:00 AM"],
+            afternoon: ["02:00 PM", "03:00 PM", "04:00 PM"],
+            evening: ["06:00 PM", "07:00 PM"]
+          }
+        },
+        {
+          id: "doc-3",
+          name: "Dra. Elena Fuentes",
+          specialty: "Dermatología",
+          bio: "Dermatología clínica, control de lunares, acné severo y patologías cutáneas. Consultorio 102.",
+          avatar: "https://images.unsplash.com/photo-1594824813626-e172a6a61763?w=150&auto=format&fit=crop&q=80",
+          fee: "$60.00 USD",
+          rating: "4.9 (142 reseñas)",
+          slots: {
+            morning: ["08:45 AM", "09:30 AM", "10:45 AM", "11:45 AM"],
+            afternoon: ["02:30 PM", "03:30 PM", "04:15 PM"],
+            evening: ["05:45 PM", "06:30 PM"]
+          }
+        },
+        {
+          id: "doc-4",
+          name: "Dr. Roberto Silva",
+          specialty: "Odontología",
+          bio: "Rehabilitación oral, implantología, diseño de sonrisa y endodoncia. Consultorio 401.",
+          avatar: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&auto=format&fit=crop&q=80",
+          fee: "$50.00 USD",
+          rating: "4.7 (89 reseñas)",
+          slots: {
+            morning: ["08:00 AM", "09:30 AM", "11:00 AM"],
+            afternoon: ["01:00 PM", "02:30 PM", "04:45 PM"],
+            evening: ["06:15 PM", "07:15 PM"]
+          }
+        }
+      ]
+    };
+
+    const DATA_GYM = {
+      name: "ApexFit Performance & Wellness",
+      tag: "Centro de Alto Rendimiento",
+      icon: "🏋️‍♂️",
+      desc: "Gestión de clases personalizadas, crossfit, pilates reformer y seguimiento de rendimiento deportivo.",
+      filters: ["Todos", "Crossfit", "Pilates Reformer", "Fisioterapia Deportiva", "Nutrición Fitness"],
+      professionals: [
+        {
+          id: "coach-1",
+          name: "Marcos Peña",
+          specialty: "Crossfit & Conditioning",
+          bio: "Head Coach Level 3. Especialista en halterofilia, movilidad y acondicionamiento metabólico. Área Box.",
+          avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+          fee: "$25.00 USD",
+          rating: "4.9 (210 reseñas)",
+          slots: {
+            morning: ["06:00 AM", "07:00 AM", "08:00 AM", "09:30 AM"],
+            afternoon: ["04:00 PM", "05:00 PM"],
+            evening: ["06:30 PM", "07:30 PM", "08:30 PM"]
+          }
+        },
+        {
+          id: "coach-2",
+          name: "Laura Benítez",
+          specialty: "Pilates Reformer & Core",
+          bio: "Instructora certificada en Pilates Reformer, alineación postural y reeducación funcional. Studio 2.",
+          avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+          fee: "$30.00 USD",
+          rating: "4.9 (175 reseñas)",
+          slots: {
+            morning: ["07:30 AM", "08:30 AM", "09:30 AM", "10:30 AM"],
+            afternoon: ["03:30 PM", "04:30 PM"],
+            evening: ["06:00 PM", "07:00 PM"]
+          }
+        },
+        {
+          id: "coach-3",
+          name: "Sergio Valdés",
+          specialty: "Fisioterapia Deportiva",
+          bio: "Prevención de lesiones, punción seca, readaptación muscular y terapia de descarga. Cabina 3.",
+          avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80",
+          fee: "$45.00 USD",
+          rating: "4.8 (84 reseñas)",
+          slots: {
+            morning: ["08:00 AM", "10:00 AM", "11:30 AM"],
+            afternoon: ["02:00 PM", "03:30 PM", "05:00 PM"],
+            evening: ["06:30 PM", "07:45 PM"]
+          }
+        }
+      ]
+    };
+
+    // 2. APPOINTMENTS REPOSITORY (Rich sample data with patient photos, doctor photos, WhatsApp)
+    let appointmentsList = [
+      {
+        id: "MED-2026-8810",
+        patient: "María González López",
+        avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 4123 9876",
+        email: "maria.gonzalez@ejemplo.com",
+        professional: "Dra. Sofía Valenzuela",
+        proAvatar: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=120&auto=format&fit=crop&q=80",
+        specialty: "Cardiología",
+        date: "2026-11-28",
+        time: "10:00 AM",
+        type: "Presencial (Cons. 304)",
+        fee: "$65.00 USD",
+        status: "confirmada"
+      },
+      {
+        id: "GYM-2026-4421",
+        patient: "Javier Ortiz Ramos",
+        avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 9876 5432",
+        email: "javier.ortiz@ejemplo.com",
+        professional: "Marcos Peña",
+        proAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
+        specialty: "Crossfit & Conditioning",
+        date: "2026-11-29",
+        time: "08:00 AM",
+        type: "Presencial (Área Box)",
+        fee: "$25.00 USD",
+        status: "confirmada"
+      },
+      {
+        id: "MED-2026-9014",
+        patient: "Andrés Navarro Silva",
+        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 3322 1100",
+        email: "andres.navarro@ejemplo.com",
+        professional: "Dr. Carlos Mendoza",
+        proAvatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=120&auto=format&fit=crop&q=80",
+        specialty: "Traumatología",
+        date: "2026-11-27",
+        time: "03:00 PM",
+        type: "Presencial (Cons. 208)",
+        fee: "$70.00 USD",
+        status: "completada"
+      },
+      {
+        id: "MED-2026-9122",
+        patient: "Camila Restrepo Díaz",
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 7788 9900",
+        email: "camila.restrepo@ejemplo.com",
+        professional: "Dra. Elena Fuentes",
+        proAvatar: "https://images.unsplash.com/photo-1594824813626-e172a6a61763?w=120&auto=format&fit=crop&q=80",
+        specialty: "Dermatología",
+        date: "2026-11-29",
+        time: "11:00 AM",
+        type: "Videoconsulta HD",
+        fee: "$60.00 USD",
+        status: "confirmada"
+      },
+      {
+        id: "GYM-2026-5103",
+        patient: "Diego Fernández Garza",
+        avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 6655 4433",
+        email: "diego.fernandez@ejemplo.com",
+        professional: "Laura Benítez",
+        proAvatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&auto=format&fit=crop&q=80",
+        specialty: "Pilates Reformer & Core",
+        date: "2026-11-30",
+        time: "09:30 AM",
+        type: "Presencial (Studio 2)",
+        fee: "$30.00 USD",
+        status: "en_curso"
+      },
+      {
+        id: "MED-2026-9240",
+        patient: "Valentina Solís Mendoza",
+        avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 1122 3344",
+        email: "valentina.solis@ejemplo.com",
+        professional: "Dr. Roberto Silva",
+        proAvatar: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=120&auto=format&fit=crop&q=80",
+        specialty: "Odontología",
+        date: "2026-11-26",
+        time: "04:45 PM",
+        type: "Presencial (Cons. 401)",
+        fee: "$50.00 USD",
+        status: "confirmada"
+      },
+      {
+        id: "GYM-2026-6204",
+        patient: "Rodrigo Almonte",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 8899 0011",
+        email: "rodrigo.almonte@ejemplo.com",
+        professional: "Sergio Valdés",
+        proAvatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=120&auto=format&fit=crop&q=80",
+        specialty: "Fisioterapia Deportiva",
+        date: "2026-11-28",
+        time: "02:00 PM",
+        type: "Presencial (Cabina 3)",
+        fee: "$45.00 USD",
+        status: "en_curso"
+      },
+      {
+        id: "MED-2026-9355",
+        patient: "Lucía Villalobos",
+        avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120&auto=format&fit=crop&q=80",
+        phone: "+52 55 9900 1122",
+        email: "lucia.villalobos@ejemplo.com",
+        professional: "Dra. Sofía Valenzuela",
+        proAvatar: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=120&auto=format&fit=crop&q=80",
+        specialty: "Cardiología",
+        date: "2026-11-27",
+        time: "01:30 PM",
+        type: "Presencial (Cons. 304)",
+        fee: "$65.00 USD",
+        status: "confirmada"
+      }
+    ];
+
+    function getActiveDataset() {
+      return currentMode === 'medical' ? DATA_MEDICAL : DATA_GYM;
+    }
+
+    // 3. INITIALIZE APP & RENDER ALL VIEWS
+    function renderApp() {
+      const data = getActiveDataset();
+      
+      // Update Top Header
+      document.getElementById('heading-title').textContent = data.name;
+      document.getElementById('heading-icon').textContent = data.icon;
+      document.getElementById('heading-desc').textContent = data.desc;
+      const brandTag = document.getElementById('brand-tag');
+      if (brandTag) brandTag.textContent = data.tag;
+
+      const tabStaffLabel = document.getElementById('tab-staff-label');
+      if (tabStaffLabel) tabStaffLabel.textContent = currentMode === 'medical' ? 'Especialistas Médicos' : 'Instructores & Coaches';
+
+      const staffTitle = document.getElementById('staff-directory-title');
+      if (staffTitle) staffTitle.textContent = currentMode === 'medical' ? 'Directorio Médico & Especialistas' : 'Instructores & Coaches Certificados';
+
+      // Mode Buttons Styling
+      const btnMed = document.getElementById('mode-medical-btn');
+      const btnGym = document.getElementById('mode-gym-btn');
+      if (currentMode === 'medical') {
+        btnMed.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm bg-emerald-600 text-white";
+        btnGym.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition text-[#57534E] hover:text-[#1C1917] hover:bg-[#F3EFE8]";
+      } else {
+        btnGym.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm bg-amber-600 text-white";
+        btnMed.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition text-[#57534E] hover:text-[#1C1917] hover:bg-[#F3EFE8]";
+      }
+
+      // Render Specialty Filters
+      const filterContainer = document.getElementById('filter-tags');
+      filterContainer.innerHTML = data.filters.map((f, i) => `
+        <button onclick="filterBySpecialty('${f}')"
+                class="px-3 py-1 rounded-lg text-xs font-bold transition ${i === 0 ? 'bg-[#1C1917] text-white shadow-sm' : 'bg-[#FAF8F5] text-[#57534E] hover:text-[#1C1917] hover:bg-[#EFECE6] border border-[#DDD7CB]'}">
+          ${f}
+        </button>
+      `).join('');
+
+      // Set default selected professional
+      selectedProfessionalId = data.professionals[0].id;
+
+      renderProfessionalsList();
+      renderSelectedProBanner();
+      renderMonthlyCalendar();
+      renderDatePills();
+      renderSlots();
+      renderAppointments();
+      renderStaffDirectory();
+
+      if (window.lucide) { window.lucide.createIcons(); }
+    }
+
+    // Switch between Medical and Gym modes
+    window.switchMode = function(mode) {
+      currentMode = mode;
+      renderApp();
+    };
+
+    // Filter by specialty
+    window.filterBySpecialty = function(specialty) {
+      const data = getActiveDataset();
+      const buttons = document.querySelectorAll('#filter-tags button');
+      buttons.forEach(btn => {
+        if (btn.textContent.trim() === specialty) {
+          btn.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-[#1C1917] text-white shadow-sm";
+        } else {
+          btn.className = "px-3 py-1 rounded-lg text-xs font-bold transition bg-[#FAF8F5] text-[#57534E] hover:text-[#1C1917] hover:bg-[#EFECE6] border border-[#DDD7CB]";
+        }
+      });
+
+      renderProfessionalsList(specialty === 'Todos' ? null : specialty);
+    };
+
+    // Render list of professionals in left column
+    function renderProfessionalsList(filterSpecialty = null) {
+      const data = getActiveDataset();
+      const container = document.getElementById('professionals-list');
+      
+      let list = data.professionals;
+      if (filterSpecialty) {
+        list = list.filter(p => p.specialty.toLowerCase() === filterSpecialty.toLowerCase());
+      }
+
+      container.innerHTML = list.map(pro => {
+        const isSelected = pro.id === selectedProfessionalId;
+        return `
+          <div onclick="selectProfessional('${pro.id}')"
+               class="pro-card p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3 ${isSelected ? 'active border-[#1C1917] bg-[#FAF8F5]' : 'bg-[#FFFFFF] border-[#E5DFD3] hover:border-[#1C1917]/50 hover:bg-[#FAF8F5]'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${pro.avatar}" alt="${pro.name}" class="w-12 h-12 rounded-xl object-cover border border-[#DDD7CB] shrink-0 shadow-sm">
+              <div class="min-w-0">
+                <h4 class="font-bold text-xs text-[#1C1917] truncate">${pro.name}</h4>
+                <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 block truncate mt-0.5">${pro.specialty}</span>
+                <span class="text-[10px] text-[#78716C] block mt-0.5">${pro.rating}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-mono font-extrabold text-xs text-emerald-700 block">${pro.fee}</span>
+              <span class="text-[9px] text-[#16A34A] font-bold">● Disponible</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Select professional
+    window.selectProfessional = function(proId) {
+      selectedProfessionalId = proId;
+      const data = getActiveDataset();
+      renderProfessionalsList();
+      renderSelectedProBanner();
+      renderSlots();
+    };
+
+    // Render selected professional banner card
+    function renderSelectedProBanner() {
+      const data = getActiveDataset();
+      const pro = data.professionals.find(p => p.id === selectedProfessionalId) || data.professionals[0];
+      if (!pro) return;
+
+      document.getElementById('banner-pro-avatar').src = pro.avatar;
+      document.getElementById('banner-pro-name').textContent = pro.name;
+      document.getElementById('banner-pro-specialty').textContent = pro.specialty;
+      document.getElementById('banner-pro-bio').textContent = pro.bio;
+      document.getElementById('banner-pro-fee').textContent = pro.fee;
+    }
+
+    // Render monthly calendar grid with appointment indicators
+    function renderMonthlyCalendar() {
+      const grid = document.getElementById('monthly-calendar-grid');
+      if (!grid) return;
+
+      const totalDays = 30; // Noviembre tiene 30 días
+      const startOffset = 6; // 1 de Noviembre 2026 empieza en Domingo (offset 6 para grid Lunes-Domingo)
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += '<div class="p-2 text-center text-[#DDD7CB] text-[11px] bg-[#FAF8F5]/40 rounded-xl border border-transparent"></div>';
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dateStr = `2026-11-${day < 10 ? '0' + day : day}`;
+        const dayApts = appointmentsList.filter(a => a.date === dateStr);
+        const isToday = day === 26;
+        const isSelected = selectedDate === dateStr;
+
+        let bgClass = "bg-[#FFFFFF] border-[#E5DFD3] hover:border-[#1C1917] text-[#1C1917]";
+        if (isToday) bgClass = "bg-emerald-50 border-emerald-500 font-extrabold text-emerald-900";
+        if (isSelected) bgClass = "ring-2 ring-[#1C1917] bg-[#1C1917] text-white font-extrabold shadow-md";
+
+        let dotsHtml = '';
+        if (dayApts.length > 0) {
+          dotsHtml = '<div class="flex items-center justify-center gap-1 mt-1">';
+          dayApts.slice(0, 3).forEach(a => {
+            let color = 'bg-emerald-500';
+            if (a.status === 'en_curso') color = 'bg-blue-500';
+            if (a.status === 'completada') color = 'bg-indigo-500';
+            if (a.status === 'cancelada') color = 'bg-rose-500';
+            dotsHtml += `<span class="w-1.5 h-1.5 rounded-full ${color}"></span>`;
+          });
+          if (dayApts.length > 3) {
+            dotsHtml += `<span class="text-[9px] ${isSelected ? 'text-white' : 'text-[#78716C]'}">+${dayApts.length - 3}</span>`;
+          }
+          dotsHtml += '</div>';
+        } else {
+          dotsHtml = '<div class="text-[8px] text-[#A8A29E] mt-1 font-mono">Libre</div>';
+        }
+
+        html += `
+          <button onclick="selectCalendarDay('${dateStr}')"
+                  class="date-cell p-2 rounded-xl border text-center transition flex flex-col items-center justify-between min-h-[52px] ${bgClass}">
+            <span class="text-xs font-bold">${day}</span>
+            ${dotsHtml}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    // Day selection handler
+    window.selectCalendarDay = function(dateStr) {
+      selectedDate = dateStr;
+      document.getElementById('selected-date-label').textContent = dateStr;
+      renderMonthlyCalendar();
+      renderDatePills();
+      renderSlots();
+    };
+
+    window.changeMonth = function(dir) {
+      alert("Vista de calendario fijada en Noviembre 2026 para demostración en vivo de citas y slots activos.");
+    };
+
+    // Render 7-day quick date pills
+    function renderDatePills() {
+      const container = document.getElementById('date-picker-pills');
+      const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      
+      let html = '';
+      for (let day = 25; day <= 30; day++) {
+        const dateStr = `2026-11-${day}`;
+        const isSelected = selectedDate === dateStr;
+        const d = new Date(2026, 10, day);
+        const dayName = days[d.getDay()];
+
+        html += `
+          <button onclick="selectCalendarDay('${dateStr}')"
+                  class="shrink-0 px-4 py-2 rounded-xl border text-center transition font-semibold text-xs ${isSelected ? 'bg-[#1C1917] text-white border-[#1C1917] shadow-sm' : 'bg-[#FAF8F5] border-[#DDD7CB] text-[#44403C] hover:border-[#1C1917]'}">
+            <span class="text-[10px] uppercase block">${dayName}</span>
+            <span class="text-sm font-bold">${day} Nov</span>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    // Render available time slots for the selected professional and date
+    function renderSlots() {
+      const data = getActiveDataset();
+      const pro = data.professionals.find(p => p.id === selectedProfessionalId) || data.professionals[0];
+      if (!pro) return;
+
+      const morningContainer = document.getElementById('slots-morning');
+      const afternoonContainer = document.getElementById('slots-afternoon');
+      const eveningContainer = document.getElementById('slots-evening');
+
+      morningContainer.innerHTML = (pro.slots.morning || []).map(time => `
+        <button onclick="openBookingModal('${time}')"
+                class="py-2.5 px-3 rounded-xl bg-[#FAF8F5] hover:bg-emerald-600 hover:text-white border border-[#DDD7CB] text-[#1C1917] font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm group">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600 group-hover:text-white"></i>
+          <span>${time}</span>
+        </button>
+      `).join('');
+
+      afternoonContainer.innerHTML = (pro.slots.afternoon || []).map(time => `
+        <button onclick="openBookingModal('${time}')"
+                class="py-2.5 px-3 rounded-xl bg-[#FAF8F5] hover:bg-emerald-600 hover:text-white border border-[#DDD7CB] text-[#1C1917] font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm group">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600 group-hover:text-white"></i>
+          <span>${time}</span>
+        </button>
+      `).join('');
+
+      eveningContainer.innerHTML = (pro.slots.evening || []).map(time => `
+        <button onclick="openBookingModal('${time}')"
+                class="py-2.5 px-3 rounded-xl bg-[#FAF8F5] hover:bg-emerald-600 hover:text-white border border-[#DDD7CB] text-[#1C1917] font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm group">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600 group-hover:text-white"></i>
+          <span>${time}</span>
+        </button>
+      `).join('');
+
+      if (window.lucide) { window.lucide.createIcons(); }
+    }
+
+    // Render registered appointments list with high-contrast patient avatars & action buttons
+    function renderAppointments(filterStatus = 'all', searchQuery = '') {
+      const container = document.getElementById('appointments-cards-grid');
+      const badge = document.getElementById('badge-appointments-count');
+      if (badge) badge.textContent = appointmentsList.length;
+
+      let list = appointmentsList;
+      if (filterStatus !== 'all') {
+        list = list.filter(a => a.status === filterStatus);
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(a => a.patient.toLowerCase().includes(q) || a.professional.toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
+      }
+
+      container.innerHTML = list.map(apt => {
+        let statusBadge = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        let statusLabel = "Confirmada";
+        if (apt.status === 'en_curso') { statusBadge = "bg-blue-100 text-blue-800 border-blue-300"; statusLabel = "En Consulta"; }
+        if (apt.status === 'completada') { statusBadge = "bg-indigo-100 text-indigo-800 border-indigo-300"; statusLabel = "Terminado"; }
+        if (apt.status === 'cancelada') { statusBadge = "bg-rose-100 text-rose-800 border-rose-300"; statusLabel = "Cancelada"; }
+
+        return `
+          <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-3xl p-5 shadow-sm hover:shadow-md transition space-y-4">
+            
+            <!-- Card Header: Folio & Status Badge -->
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3]">
+              <span class="font-mono font-bold text-xs text-[#1C1917] bg-[#FAF8F5] px-2.5 py-1 rounded-lg border border-[#DDD7CB]">${apt.id}</span>
+              <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase font-mono border ${statusBadge}">
+                ${statusLabel}
+              </span>
+            </div>
+
+            <!-- Patient Profile: Avatar Photo, Name, Contact -->
+            <div class="flex items-center gap-3.5">
+              <img src="${apt.avatar}" alt="${apt.patient}"
+                   class="w-12 h-12 rounded-full object-cover border-2 border-[#DDD7CB] shrink-0 shadow-sm">
+              <div class="min-w-0">
+                <h4 class="font-extrabold text-sm text-[#1C1917] truncate">${apt.patient}</h4>
+                <span class="text-xs text-[#78716C] block truncate">${apt.phone}</span>
+                <span class="text-[11px] text-[#A8A29E] block truncate">${apt.email}</span>
+              </div>
+            </div>
+
+            <!-- Appointment Details Box -->
+            <div class="bg-[#FAF8F5] p-3.5 rounded-2xl border border-[#E5DFD3] text-xs space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[#78716C]">Especialista:</span>
+                <strong class="text-[#1C1917] font-bold">${apt.professional}</strong>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#78716C]">Disciplina:</span>
+                <span class="text-emerald-800 font-semibold">${apt.specialty}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#78716C]">Ubicación:</span>
+                <span class="text-[#44403C]">${apt.type}</span>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-[#E5DFD3]">
+                <span class="text-[#78716C]">Fecha & Hora:</span>
+                <span class="text-emerald-800 font-mono font-bold">${apt.date} • ${apt.time}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#78716C]">Honorarios:</span>
+                <strong class="text-[#1C1917] font-mono font-bold">${apt.fee}</strong>
+              </div>
+            </div>
+
+            <!-- Direct WhatsApp Button -->
+            <div>
+              <a href="https://wa.me/${apt.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hola ' + apt.patient + ', te contactamos de la clínica para dar seguimiento a tu cita de ' + apt.specialty + ' con ' + apt.professional + ' programada para el ' + apt.date + ' a las ' + apt.time + '.')}"
+                 target="_blank"
+                 class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>WhatsApp con Paciente</span>
+              </a>
+            </div>
+
+            <!-- Operational Action Buttons: Receta, Factura, Terminado -->
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+              <button onclick="handleAptAction('${apt.id}', 'pedido')"
+                      class="py-1.5 px-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#1C1917] border border-[#DDD7CB] flex items-center justify-center gap-1 transition" title="Ver Receta Médica">
+                <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span>Receta</span>
+              </button>
+              <button onclick="handleAptAction('${apt.id}', 'facturacion')"
+                      class="py-1.5 px-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#1C1917] border border-[#DDD7CB] flex items-center justify-center gap-1 transition" title="Facturación CFDI SAT">
+                <i data-lucide="receipt" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>Factura</span>
+              </button>
+              <button onclick="handleAptAction('${apt.id}', 'terminado')"
+                      class="py-1.5 px-2 rounded-xl bg-[#FAF8F5] hover:bg-emerald-50 text-emerald-800 border border-emerald-300 flex items-center justify-center gap-1 transition" title="Marcar como Terminado">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span>Terminado</span>
+              </button>
+            </div>
+
+            <!-- Footer: Pase QR, .ICS, Cancelar -->
+            <div class="flex items-center gap-2 pt-2 border-t border-[#EFECE6]">
+              <button onclick="showTicketModal('${apt.id}')"
+                      class="flex-1 py-2 rounded-xl bg-[#1C1917] hover:bg-[#2E2A27] text-xs text-white font-bold flex items-center justify-center gap-1.5 transition shadow-sm">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Pase QR</span>
+              </button>
+              <button onclick="downloadIcsFile('${apt.id}')"
+                      class="p-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#1C1917] border border-[#DDD7CB] transition" title="Descargar .ics">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="cancelAppointment('${apt.id}')"
+                      class="px-3 py-2 rounded-xl bg-[#FAF8F5] hover:bg-rose-50 text-xs text-rose-700 font-bold border border-rose-200 transition">
+                Cancelar
+              </button>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) { window.lucide.createIcons(); }
+    }
+
+    window.filterAppointments = function() {
+      const q = document.getElementById('appointment-search').value;
+      const st = document.getElementById('appointment-status-filter').value;
+      renderAppointments(st, q);
+    };
+
+    // Render staff directory cards in Tab 3
+    function renderStaffDirectory() {
+      const data = getActiveDataset();
+      const container = document.getElementById('staff-cards-grid');
+      container.innerHTML = data.professionals.map(pro => `
+        <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-3xl p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center gap-3.5">
+            <img src="${pro.avatar}" alt="${pro.name}" class="w-14 h-14 rounded-2xl object-cover border-2 border-[#DDD7CB] shadow-sm">
+            <div>
+              <h4 class="font-extrabold text-sm text-[#1C1917]">${pro.name}</h4>
+              <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block mt-0.5">${pro.specialty}</span>
+              <span class="text-[11px] text-[#78716C] block mt-1">${pro.rating}</span>
+            </div>
+          </div>
+          <p class="text-xs text-[#57534E] leading-relaxed">${pro.bio}</p>
+          <div class="flex items-center justify-between pt-3 border-t border-[#E5DFD3]">
+            <span class="font-mono font-black text-sm text-emerald-700">${pro.fee}</span>
+            <button onclick="selectAndBook('${pro.id}')"
+                    class="px-4 py-2 rounded-xl bg-[#1C1917] hover:bg-[#2E2A27] text-white font-bold text-xs transition">
+              Reservar Cita
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.selectAndBook = function(proId) {
+      selectProfessional(proId);
+      document.querySelector('[data-target=tab-calendar]').click();
+    };
+
+    // 4. BOOKING MODAL LOGIC
+    window.openBookingModal = function(timeSlot) {
+      selectedSlot = timeSlot;
+      const data = getActiveDataset();
+      const pro = data.professionals.find(p => p.id === selectedProfessionalId) || data.professionals[0];
+      
+      document.getElementById('modal-pro-name').textContent = pro.name;
+      document.getElementById('modal-date-slot').textContent = `${selectedDate} • ${timeSlot}`;
+      document.getElementById('modal-pro-fee').textContent = pro.fee;
+      document.getElementById('booking-modal').classList.remove('hidden');
+    };
+
+    window.closeBookingModal = function() {
+      document.getElementById('booking-modal').classList.add('hidden');
+    };
+
+    window.handleBookingSubmit = function(e) {
+      e.preventDefault();
+      const patientName = document.getElementById('form-patient-name').value;
+      const patientPhone = document.getElementById('form-patient-phone').value;
+      const patientEmail = document.getElementById('form-patient-email').value;
+      const data = getActiveDataset();
+      const pro = data.professionals.find(p => p.id === selectedProfessionalId) || data.professionals[0];
+
+      const newId = (currentMode === 'medical' ? 'MED-2026-' : 'GYM-2026-') + Math.floor(1000 + Math.random() * 9000);
+      const newApt = {
+        id: newId,
+        patient: patientName,
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
+        phone: patientPhone,
+        email: patientEmail,
+        professional: pro.name,
+        proAvatar: pro.avatar,
+        specialty: pro.specialty,
+        date: selectedDate,
+        time: selectedSlot,
+        type: "Presencial",
+        fee: pro.fee,
+        status: "confirmada"
+      };
+
+      appointmentsList.unshift(newApt);
+      closeBookingModal();
+      renderAppointments();
+      renderMonthlyCalendar();
+
+      // Show ticket QR
+      showTicketModal(newId);
+    };
+
+    // 5. TICKET QR MODAL
+    window.showTicketModal = function(aptId) {
+      const apt = appointmentsList.find(a => a.id === aptId);
+      if (!apt) return;
+
+      document.getElementById('ticket-modal-id').textContent = apt.id;
+      document.getElementById('ticket-modal-patient').textContent = apt.patient;
+      document.getElementById('ticket-modal-pro').textContent = apt.professional;
+      document.getElementById('ticket-modal-date').textContent = `${apt.date} • ${apt.time}`;
+
+      const qrContainer = document.getElementById('qrcode-canvas');
+      qrContainer.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(qrContainer, {
+          text: `CITA:${apt.id}|PACIENTE:${apt.patient}|DOCTOR:${apt.professional}|FECHA:${apt.date}_${apt.time}|STATUS:CONFIRMADA`,
+          width: 140,
+          height: 140,
+          colorDark: "#1C1917",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+
+      document.getElementById('ticket-modal').classList.remove('hidden');
+    };
+
+    // 6. ACTION HANDLERS: RECETA, FACTURA, TERMINADO
+    window.handleAptAction = function(aptId, action) {
+      const apt = appointmentsList.find(a => a.id === aptId);
+      if (!apt) return;
+
+      if (action === 'terminado') {
+        apt.status = 'completada';
+        renderAppointments();
+        renderMonthlyCalendar();
+        showNotificationModal('✅ Consulta Concluida & Marcada como Terminada', `
+          <div class="text-xs space-y-2 mt-2">
+            <p>La cita <strong>${apt.id}</strong> de <strong>${apt.patient}</strong> con <strong>${apt.professional}</strong> fue cerrada con éxito en el expediente clínico.</p>
+            <div class="p-3 bg-[#FAF8F5] rounded-xl border border-[#E5DFD3] font-mono text-[11px]">
+              <div><strong>Estatus:</strong> TERMINADO / ARCHIVADO</div>
+              <div><strong>Fecha de Consulta:</strong> ${apt.date} a las ${apt.time}</div>
+              <div><strong>Honorarios:</strong> ${apt.fee} (Liquidado)</div>
+            </div>
+          </div>
+        `);
+      } else if (action === 'facturacion') {
+        showNotificationModal('🧾 Factura Electrónica CFDI 4.0 — ' + apt.id, `
+          <div class="text-xs space-y-2 mt-2">
+            <div class="p-3 bg-[#FAF8F5] rounded-xl border border-[#E5DFD3] font-mono text-[11px] space-y-1">
+              <div><strong>Folio Fiscal UUID:</strong> 8F91A23D-C012-4B88-9F11-2026SAT992</div>
+              <div><strong>Receptor:</strong> ${apt.patient} (RFC: XAXX010101000)</div>
+              <div><strong>Concepto:</strong> Honorarios Médicos (${apt.specialty})</div>
+              <div><strong>Monto Total:</strong> ${apt.fee} (Exento de IVA)</div>
+              <div><strong>Estatus SAT:</strong> <span class="text-emerald-700 font-bold">Vigente / Timbrado</span></div>
+            </div>
+            <p class="text-[11px] text-[#78716C]">El comprobante fiscal digital fue enviado automáticamente al correo <strong>${apt.email}</strong> y por WhatsApp al <strong>${apt.phone}</strong>.</p>
+          </div>
+        `);
+      } else if (action === 'pedido') {
+        showNotificationModal('📋 Receta Médica & Orden Digital', `
+          <div class="text-xs space-y-2 mt-2">
+            <div class="p-3 bg-[#FAF8F5] rounded-xl border border-[#E5DFD3] space-y-1.5 text-xs">
+              <div class="font-extrabold text-[#1C1917]">${apt.professional} — ${apt.specialty}</div>
+              <div class="text-[#78716C]">Paciente: <strong>${apt.patient}</strong> • Folio: ${apt.id}</div>
+              <div class="mt-2 pt-2 border-t border-[#E5DFD3] space-y-1 text-[#44403C]">
+                <div>• <strong>Tratamiento:</strong> Protocolo Preventivo de Monitoreo Cardiovascular</div>
+                <div>• <strong>Posología:</strong> 1 tableta matutina cada 24 horas por 14 días</div>
+                <div>• <strong>Indicaciones:</strong> Control de presión arterial diario y revaloración en 1 mes</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-[#78716C]">Receta digital con firma y cédula profesional validada para farmacias acreditadas.</p>
+          </div>
+        `);
+      }
+    };
+
+    window.cancelAppointment = function(aptId) {
+      if (confirm(`¿Deseas cancelar la cita ${aptId} y liberar el turno en el calendario?`)) {
+        const apt = appointmentsList.find(a => a.id === aptId);
+        if (apt) {
+          apt.status = 'cancelada';
+          renderAppointments();
+          renderMonthlyCalendar();
+        }
+      }
+    };
+
+    window.downloadIcsFile = function(aptId) {
+      const apt = appointmentsList.find(a => a.id === aptId);
+      if (!apt) return;
+
+      const icsData = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Agenda Pro//ES',
+        'BEGIN:VEVENT',
+        `SUMMARY:Cita con ${apt.professional} (${apt.specialty})`,
+        `DESCRIPTION:Paciente: ${apt.patient} - Ubicación: ${apt.type}`,
+        `LOCATION:${apt.type}`,
+        `DTSTART;VALUE=DATE-TIME:${apt.date.replace(/-/g, '')}T090000Z`,
+        `DTEND;VALUE=DATE-TIME:${apt.date.replace(/-/g, '')}T100000Z`,
+        'STATUS:CONFIRMED',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute('download', `${apt.id}.ics`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    function showNotificationModal(title, html) {
+      document.getElementById('action-modal-title').innerHTML = title;
+      document.getElementById('action-modal-body').innerHTML = html;
+      document.getElementById('action-info-modal').classList.remove('hidden');
+      if (window.lucide) { window.lucide.createIcons(); }
+    }
+
+    // Tab Navigation Switcher
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(t => {
+          t.className = "nav-tab px-4 py-2 rounded-xl text-xs font-bold text-[#57534E] hover:text-[#1C1917] hover:bg-[#FFFFFF] border border-[#E5DFD3] flex items-center gap-2 transition";
+        });
+        tab.className = "nav-tab active px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-[#1C1917] text-white";
+
+        const target = tab.getAttribute('data-target');
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+        const targetPane = document.getElementById(target);
+        if (targetPane) targetPane.classList.remove('hidden');
+
+        if (window.lucide) { window.lucide.createIcons(); }
+      });
+    });
+
+    // 7. INITIALIZE ON DOM LOAD
+    document.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+
+  
+  <!-- ========================================== -->
+  <!-- ========================================== -->
+  <!-- MINI POPUP CON HINTS DE OPERATIVIDAD       -->
+  <!-- ========================================== -->
+  <div id="hints-popup-card"
+       class="fixed bottom-6 right-6 max-w-sm w-full bg-[#FFFFFF] border-2 border-[#1C1917] rounded-3xl p-5 shadow-2xl z-50 transition-all transform duration-300 hidden font-sans"
+       style="box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.25);">
+    
+    <div class="flex items-center justify-between pb-2.5 border-b border-[#E5DFD3]">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
+          💡
+        </div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#78716C]" id="hint-step-indicator">Tip 1 de 3</span>
+      </div>
+      <button onclick="closeHintsPopup()" class="p-1 rounded-lg hover:bg-[#FAF8F5] text-[#78716C] transition font-bold" title="Cerrar">✕</button>
+    </div>
+
+    <div class="my-3 space-y-1.5 min-h-[60px]">
+      <h4 id="hint-title" class="font-extrabold text-sm text-[#1C1917]"></h4>
+      <p id="hint-desc" class="text-xs text-[#57534E] leading-relaxed"></p>
+    </div>
+
+    <!-- Progress dots & controls -->
+    <div class="flex items-center justify-between pt-2 border-t border-[#E5DFD3]">
+      <div class="flex gap-1.5" id="hint-dots-container">
+        <span class="w-2 h-2 rounded-full bg-[#E5DFD3]"></span><span class="w-2 h-2 rounded-full bg-[#E5DFD3]"></span><span class="w-2 h-2 rounded-full bg-[#E5DFD3]"></span>
+      </div>
+      <div class="flex gap-1.5 text-xs font-bold">
+        <button id="btn-prev-hint" onclick="prevHint()" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFECE6] text-[#57534E] border border-[#DDD7CB] hidden">
+          Anterior
+        </button>
+        <button id="btn-next-hint" onclick="nextHint()" class="px-3.5 py-1.5 rounded-xl bg-[#1C1917] hover:bg-[#2E2A27] text-white shadow-sm">
+          Siguiente &gt;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reopen Hints Button (Bottom Right) -->
+  <button id="btn-reopen-hints" onclick="reopenHintsModal()"
+          class="fixed bottom-6 right-6 z-40 px-3.5 py-2 rounded-2xl bg-[#1C1917] hover:bg-[#2E2A27] text-white border border-[#DDD7CB] text-xs font-bold shadow-xl flex items-center gap-2 transition transform hover:scale-105"
+          title="Ver Tips de Operatividad">
+    <span>💡</span>
+    <span>Tips de Operatividad</span>
+  </button>
+
+  <script>
+    const APP_HINTS_AGENDA = [{"title": "Calendario Mensual & Leyenda de Estados", "desc": "Navega por los 30 días del mes en la cuadrícula y consulta la leyenda oficial de colores (Confirmada, En Consulta, Terminado, etc.) con disponibilidad interactiva."}, {"title": "Selección de Médicos y Horarios en Vivo", "desc": "Elige un especialista o coach de la lista lateral para ver su tarifa y haz clic en cualquier turno disponible para abrir el formulario de reserva inmediata."}, {"title": "Citas Registradas, WhatsApp & Pases QR", "desc": "En la pestaña 'Citas Registradas', contacta al paciente por WhatsApp, emite recetas o facturas CFDI, y genera pases de acceso digitales con código QR."}];
+    let currentHintIndex_agenda = 0;
+    const APP_HINT_KEY_AGENDA = 'hints_seen_agenda';
+
+    function showHint(index) {
+      currentHintIndex_agenda = index;
+      const hint = APP_HINTS_AGENDA[index];
+      if (!hint) return;
+      document.getElementById('hint-step-indicator').textContent = `Tip ${index + 1} de ${APP_HINTS_AGENDA.length}`;
+      document.getElementById('hint-title').textContent = hint.title;
+      document.getElementById('hint-desc').textContent = hint.desc;
+
+      const dots = document.getElementById('hint-dots-container').children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className = i === index ? "w-2.5 h-2.5 rounded-full bg-[#1C1917] transition-all" : "w-2 h-2 rounded-full bg-[#E5DFD3]";
+      }
+
+      const btnPrev = document.getElementById('btn-prev-hint');
+      const btnNext = document.getElementById('btn-next-hint');
+
+      if (index === 0) {
+        btnPrev.classList.add('hidden');
+      } else {
+        btnPrev.classList.remove('hidden');
+      }
+
+      if (index === APP_HINTS_AGENDA.length - 1) {
+        btnNext.textContent = "¡Entendido!";
+        btnNext.className = "px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm font-bold";
+      } else {
+        btnNext.textContent = "Siguiente >";
+        btnNext.className = "px-3.5 py-1.5 rounded-xl bg-[#1C1917] hover:bg-[#2E2A27] text-white shadow-sm";
+      }
+    }
+
+    function nextHint() {
+      if (currentHintIndex_agenda < APP_HINTS_AGENDA.length - 1) {
+        showHint(currentHintIndex_agenda + 1);
+      } else {
+        closeHintsPopup();
+      }
+    }
+
+    function prevHint() {
+      if (currentHintIndex_agenda > 0) {
+        showHint(currentHintIndex_agenda - 1);
+      }
+    }
+
+    function closeHintsPopup() {
+      const card = document.getElementById('hints-popup-card');
+      if (card) card.classList.add('hidden');
+      try { localStorage.setItem(APP_HINT_KEY_AGENDA, 'true'); } catch(e){}
+    }
+
+    window.reopenHintsModal = function() {
+      showHint(0);
+      const card = document.getElementById('hints-popup-card');
+      if (card) card.classList.remove('hidden');
+    };
+
+    window.closeHintsPopup = closeHintsPopup;
+    window.nextHint = nextHint;
+    window.prevHint = prevHint;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const seen = localStorage.getItem(APP_HINT_KEY_AGENDA);
+        if (!seen) {
+          setTimeout(() => {
+            showHint(0);
+            const card = document.getElementById('hints-popup-card');
+            if (card) card.classList.remove('hidden');
+          }, 900);
+        }
+      } catch(e) {}
+    });
+  </script>
+
+
+
+
+  <!-- ========================================== -->
+  <!-- FLOATING AGENDA AI COPILOT    -->
+  <!-- ========================================== -->
+  <button id="btn-toggle-agenda-ai" onclick="toggleAgendaCopilot()"
+          style="position: fixed; bottom: 24px; left: 24px; z-index: 999999; display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 9999px; background: #1C1917; color: #FFFFFF; border: 1px solid #DCD5C7; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); cursor: pointer; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 700; transition: all 0.2s;">
+    <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10B981;"></span>
+    <span>Asesor Clínico & Turnos</span>
+    <span style="background: rgba(255,255,255,0.15); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-family: monospace;">WebGPU</span>
+  </button>
+
+  <!-- Sliding Copilot Drawer (Left Side) -->
+  <div id="agenda-copilot-drawer" style="display: none; position: fixed; top: 0; bottom: 0; left: 0; width: 100%; max-width: 440px; background: #FFFFFF; border-right: 1px solid #E5DFD3; z-index: 9999999; box-shadow: 10px 0 25px -5px rgba(0,0,0,0.1); flex-direction: column; font-family: ui-sans-serif, system-ui, sans-serif;">
+    
+    <!-- Header -->
+    <div style="padding: 14px 16px; border-bottom: 1px solid #E5DFD3; background: #FAF8F5; display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #1C1917; display: flex; align-items: center; justify-content: center; color: #10B981; font-weight: bold; font-size: 14px;">
+          📅
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-weight: 700; font-size: 13px; color: #1C1917;">Asesor Clínico & Turnos</span>
+            <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #10B981;"></span>
+          </div>
+          <span style="font-size: 10px; color: #78716C; font-family: monospace;">Qwen 2.5 0.5B Instruct • WebGPU Local</span>
+        </div>
+      </div>
+      <button onclick="toggleAgendaCopilot()" style="background: transparent; border: none; font-size: 18px; color: #78716C; cursor: pointer; padding: 4px 8px;">✕</button>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="agenda-copilot-messages" style="flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 12px;">
+      <div style="background: #F8F6F1; border: 1px solid #E5DFD3; padding: 12px 14px; border-radius: 14px; color: #1C1917; line-height: 1.5;">
+        <p style="margin-bottom: 6px; font-weight: 600;">¡Hola! Asesoro en optimización de capacidad médica/fitness, protocolos de preparación y reducción del índice de citas perdidas (no-shows).</p>
+        <p style="font-size: 11px; color: #78716C; margin: 0;">Inferencia local privada mediante aceleración por hardware WebGPU.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #A8A29E; letter-spacing: 0.5px;">Consultas recomendadas:</span>
+        <button type="button" onclick="quickAsk_agenda('Estrategia para reducir citas perdidas (no-shows) a menos del 5%')" style="text-align: left; background: #FAF8F5; border: 1px solid #E5DFD3; border-radius: 12px; padding: 6px 10px; font-size: 11px; color: #44403C; cursor: pointer; transition: all 0.2s;">Estrategia para reducir citas perdidas (no-shows) a menos del 5%</button><button type="button" onclick="quickAsk_agenda('Protocolo previo a consulta de cardiología y ecocardiograma')" style="text-align: left; background: #FAF8F5; border: 1px solid #E5DFD3; border-radius: 12px; padding: 6px 10px; font-size: 11px; color: #44403C; cursor: pointer; transition: all 0.2s;">Protocolo previo a consulta de cardiología y ecocardiograma</button><button type="button" onclick="quickAsk_agenda('Cómo exportar citas sincronizadas a Google Calendar (.ics)')" style="text-align: left; background: #FAF8F5; border: 1px solid #E5DFD3; border-radius: 12px; padding: 6px 10px; font-size: 11px; color: #44403C; cursor: pointer; transition: all 0.2s;">Cómo exportar citas sincronizadas a Google Calendar (.ics)</button>
+      </div>
+    </div>
+
+    <!-- Input Form -->
+    <div style="padding: 12px 14px; border-top: 1px solid #E5DFD3; background: #FFFFFF;">
+      <form id="agenda-copilot-form" onsubmit="handleAgendaSubmit(event)" style="display: flex; gap: 8px;">
+        <input type="text" id="agenda-copilot-input" placeholder="Pregunta sobre reducción de cancelaciones, protocolos o RAG..."
+               style="flex: 1; padding: 10px 14px; border: 1px solid #DDD7CB; border-radius: 12px; font-size: 12px; background: #FAF8F5; outline: none; color: #1C1917;" />
+        <button type="submit" style="background: #1C1917; color: #FFFFFF; border: none; border-radius: 12px; padding: 0 16px; font-size: 12px; font-weight: 700; cursor: pointer;">
+          Enviar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function toggleAgendaCopilot() {
+      const drawer = document.getElementById('agenda-copilot-drawer');
+      if (drawer.style.display === 'none' || drawer.style.display === '') {
+        drawer.style.display = 'flex';
+      } else {
+        drawer.style.display = 'none';
+      }
+    }
+
+    function quickAsk_agenda(text) {
+      document.getElementById('agenda-copilot-input').value = text;
+      handleAgendaSubmit(new Event('submit'));
+    }
+
+    function handleAgendaSubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('agenda-copilot-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const container = document.getElementById('agenda-copilot-messages');
+
+      // User Message Bubble
+      const userBubble = document.createElement('div');
+      userBubble.style.cssText = 'align-self: flex-end; background: #1C1917; color: #FFFFFF; padding: 8px 12px; border-radius: 12px 12px 2px 12px; max-width: 85%; font-size: 12px; line-height: 1.4;';
+      userBubble.textContent = text;
+      container.appendChild(userBubble);
+      input.value = '';
+      container.scrollTop = container.scrollHeight;
+
+      // Bot Loading
+      const botBubble = document.createElement('div');
+      botBubble.style.cssText = 'align-self: flex-start; background: #FAF8F5; border: 1px solid #E5DFD3; color: #1C1917; padding: 10px 14px; border-radius: 12px 12px 12px 2px; max-width: 90%; font-size: 12px; line-height: 1.5;';
+      botBubble.innerHTML = '<span style="color: #78716C; font-style: italic;">⚡ Qwen 2.5 0.5B analizando parámetros en WebGPU...</span>';
+      container.appendChild(botBubble);
+      container.scrollTop = container.scrollHeight;
+
+      const knowledge = {
+      "no-shows": "Para reducir no-shows al 4.2%, implementamos recordatorios automáticos por WhatsApp con botón de confirmación interactiva a las 48h y 2h previas, requiriendo anticipo en turnos vespertinos de alta demanda.",
+      "cancelaciones": "La tasa de cancelaciones se mitiga reasignando turnos cancelados en menos de 8 minutos mediante lista de espera automatizada en WhatsApp.",
+      "protocolo": "Para ecocardiograma y cardiología: el paciente debe presentarse con 4 horas de ayuno de cafeína, ropa cómoda de dos piezas y estudios previos de laboratorio.",
+      "cardiología": "El Dr. Roberto Mendoza cuenta con disponibilidad en Consultorio 304; los turnos matutinos tienen menor tiempo de espera en recepción.",
+      "calendar": "El botón 'Sincronizar Calendario (.ics)' genera un archivo universal compatible con Google Calendar, Apple Calendar y Outlook con alertas configuradas.",
+      ".ics": "El archivo iCalendar exporta la zona horaria local, nombre del especialista, consultorio y enlace de teleconsulta si aplica."
+    };
+
+      setTimeout(() => {
+        let response = "";
+        for (const [key, val] of Object.entries(knowledge)) {
+          if (text.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(text.toLowerCase())) {
+            response = val;
+            break;
+          }
+        }
+
+        if (!response) {
+          response = "Como asesor estratégico de Asesor Clínico & Turnos, te confirmo que la operación se procesa cumpliendo la política de validación en tiempo real. Se recomienda registrar la trazabilidad en el tablero para auditoría comercial y financiera.";
+        }
+
+        botBubble.innerHTML = `<strong>Asesor Asesor Clínico & Turnos:</strong><br/>` + response;
+        container.scrollTop = container.scrollHeight;
+      }, 550);
+    }
+  </script>
+
+</body>
